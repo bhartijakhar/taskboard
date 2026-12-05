@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskBoard – Kanban Task Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth View (Login / Register) -->
+  <section id="auth-view" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-header">
+        <h1>TaskBoard</h1>
+        <p class="subtitle">Kanban Task Management System</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="tab-btn active">Login</button>
+        <button type="button" id="tab-register" class="tab-btn">Register</button>
+      </div>
+
+      <form id="auth-form" class="form-stack">
+        <div id="name-field" class="form-group hidden">
+          <label for="auth-name">Full Name</label>
+          <input type="text" id="auth-name" placeholder="Enter your name" />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" placeholder="At least 6 characters" required />
+        </div>
+
+        <div id="auth-error" class="error-banner hidden"></div>
+        <button type="submit" id="auth-submit" class="btn btn-primary full-width">Login</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main App View (Dashboard + Board) -->
+  <section id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="btn-back-dashboard" class="btn btn-ghost hidden">&larr; Boards</button>
+        <span class="brand-logo">TaskBoard</span>
+        <span id="current-board-title" class="board-title-badge hidden"></span>
+      </div>
+
+      <div class="topbar-right">
+        <span id="current-user-name" class="user-chip"></span>
+        <button type="button" id="btn-logout" class="btn btn-secondary">Logout</button>
+      </div>
+    </header>
+
+    <!-- Boards Dashboard -->
+    <main id="dashboard-view" class="container">
+      <div class="section-header">
+        <div>
+          <h2>My Boards</h2>
+          <p class="muted">Create a Kanban board or open an existing project board.</p>
+        </div>
+        <button type="button" id="btn-open-new-board" class="btn btn-primary">+ New Board</button>
+      </div>
+
+      <div id="boards-error" class="error-banner hidden"></div>
+      <div id="boards-grid" class="boards-grid"></div>
+    </main>
+
+    <!-- Single Kanban Board View -->
+    <main id="board-view" class="board-workspace hidden">
+      <div class="board-toolbar">
+        <div class="toolbar-filters">
+          <input type="text" id="filter-search" class="input-sm" placeholder="Search tasks..." />
+          <select id="filter-priority" class="input-sm">
+            <option value="">All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <select id="filter-assignee" class="input-sm">
+            <option value="">All Members</option>
+            <option value="me">Assigned to Me</option>
+          </select>
+          <button type="button" id="btn-clear-filters" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" id="btn-open-add-column" class="btn btn-secondary btn-sm">+ Add Column</button>
+          <button type="button" id="btn-open-members" class="btn btn-secondary btn-sm">Members</button>
+          <button type="button" id="btn-delete-board" class="btn btn-danger btn-sm hidden">Delete Board</button>
+        </div>
+      </div>
+
+      <div id="board-error" class="error-banner hidden"></div>
+      <div id="columns-container" class="columns-container"></div>
+    </main>
+  </section>
+
+  <!-- Create Board Modal -->
+  <div id="modal-board" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create New Board</h3>
+        <button type="button" class="close-btn" data-close-modal="modal-board">&times;</button>
+      </div>
+      <form id="form-create-board" class="form-stack">
+        <div class="form-group">
+          <label for="board-name">Board Name</label>
+          <input type="text" id="board-name" placeholder="e.g., Sprint 1" required />
+        </div>
+        <div class="form-group">
+          <label for="board-desc">Description</label>
+          <textarea id="board-desc" rows="2" placeholder="Optional short summary"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-board">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Column Modal -->
+  <div id="modal-column" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add Column</h3>
+        <button type="button" class="close-btn" data-close-modal="modal-column">&times;</button>
+      </div>
+      <form id="form-add-column" class="form-stack">
+        <div class="form-group">
+          <label for="column-name">Column Title</label>
+          <input type="text" id="column-name" placeholder="e.g., Review" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-column">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Column</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create / Edit Task Modal -->
+  <div id="modal-task" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="task-modal-title">New Task</h3>
+        <button type="button" class="close-btn" data-close-modal="modal-task">&times;</button>
+      </div>
+      <form id="form-task" class="form-stack">
+        <input type="hidden" id="task-id" />
+        <input type="hidden" id="task-column-id" />
+
+        <div class="form-group">
+          <label for="task-title">Title</label>
+          <input type="text" id="task-title" placeholder="Task title" required />
+        </div>
+
+        <div class="form-group">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" rows="3" placeholder="Details or acceptance notes"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="task-due-date">Due Date</label>
+            <input type="date" id="task-due-date" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-assignee">Assignee</label>
+          <select id="task-assignee">
+            <option value="">Unassigned</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-task" class="btn btn-danger hidden">Delete</button>
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-task">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+
+      <!-- Task Comments Section (visible when editing an existing task) -->
+      <div id="task-comments-section" class="comments-box hidden">
+        <h4>Comments</h4>
+        <div id="comments-list" class="comments-list"></div>
+        <form id="form-comment" class="comment-form">
+          <input type="text" id="comment-input" placeholder="Write a comment..." required />
+          <button type="submit" class="btn btn-secondary btn-sm">Post</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Board Members Modal -->
+  <div id="modal-members" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Board Members</h3>
+        <button type="button" class="close-btn" data-close-modal="modal-members">&times;</button>
+      </div>
+
+      <form id="form-add-member" class="comment-form hidden">
+        <input type="email" id="member-email" placeholder="Invite user by email" required />
+        <button type="submit" class="btn btn-primary btn-sm">Invite</button>
+      </form>
+
+      <ul id="members-list" class="members-list"></ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
