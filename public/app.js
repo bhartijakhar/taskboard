@@ -297,7 +297,16 @@ async function loadBoardDetails() {
     showError(boardError, err.message);
   }
 }
+function renderBoardMemberAvatars(members) {
+  const avatarContainer = document.getElementById('board-member-avatars');
+  if (!avatarContainer) return;
 
+  avatarContainer.innerHTML = (members || [])
+    .map(
+      (m) => `<span class="avatar-badge" title="${escapeHtml(m.name)} (${escapeHtml(m.role)})">${escapeHtml(getInitials(m.name))}</span>`
+    )
+    .join('');
+}
 function populateMemberDropdowns(members) {
   const currentFilterVal = filterAssignee.value;
   filterAssignee.innerHTML = `
@@ -350,12 +359,27 @@ btnClearFilters.addEventListener('click', () => {
   filterAssignee.value = '';
   refreshTasksWithFilters();
 });
+function getInitials(name) {
+  if (!name) return '?';
+  const parts = String(name).trim().split(/\s+/);
+  return parts.length === 1
+    ? parts[0].slice(0, 2).toUpperCase()
+    : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
+function isTaskOverdue(task, columns) {
+  if (!task.due_date || !columns || !columns.length) return false;
+  const lastColumn = columns[columns.length - 1];
+  if (lastColumn && task.column_id === lastColumn.id) return false;
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  return task.due_date < todayStr;
+}
 function renderColumnsAndTasks(columns, tasks) {
   const isOwner = state.boardData?.currentUserRole === 'owner';
 
   columnsContainer.innerHTML = columns
-    .map((col) => {
+    .map((col, colIndex) => {
       const colTasks = tasks.filter((t) => t.column_id === col.id);
 
       return `
@@ -364,6 +388,16 @@ function renderColumnsAndTasks(columns, tasks) {
             <span class="column-title" data-rename-col="${col.id}" title="Click to rename">${escapeHtml(col.name)}</span>
             <div style="display:flex;align-items:center;gap:0.35rem;">
               <span class="column-count">${colTasks.length}</span>
+              ${
+                colIndex > 0
+                  ? `<button type="button" class="icon-btn" data-move-col-id="${col.id}" data-move-col-pos="${colIndex - 1}" title="Move Left">&larr;</button>`
+                  : ''
+              }
+              ${
+                colIndex < columns.length - 1
+                  ? `<button type="button" class="icon-btn" data-move-col-id="${col.id}" data-move-col-pos="${colIndex + 1}" title="Move Right">&rarr;</button>`
+                  : ''
+              }
               ${
                 isOwner
                   ? `<button type="button" class="icon-btn" data-delete-col="${col.id}" title="Delete Column">&times;</button>`
@@ -374,22 +408,27 @@ function renderColumnsAndTasks(columns, tasks) {
 
           <div class="task-list" data-drop-column="${col.id}">
             ${colTasks
-              .map(
-                (task) => `
-                <div class="task-card" draggable="true" data-task-id="${task.id}">
-                  <div class="task-title">${escapeHtml(task.title)}</div>
-                  <div class="task-meta">
-                    <span class="priority-badge priority-${escapeHtml(task.priority)}">${escapeHtml(task.priority)}</span>
-                    <span>${escapeHtml(task.assignee_name || 'Unassigned')}</span>
+              .map((task) => {
+                const overdue = isTaskOverdue(task, columns);
+                const assigneeBadge = task.assignee_name
+                  ? `<span class="avatar-badge avatar-sm" title="${escapeHtml(task.assignee_name)}">${escapeHtml(getInitials(task.assignee_name))}</span>`
+                  : `<span class="muted">Unassigned</span>`;
+
+                return `
+                  <div class="task-card ${overdue ? 'task-overdue' : ''}" draggable="true" data-task-id="${task.id}">
+                    <div class="task-title">${escapeHtml(task.title)}</div>
+                    <div class="task-meta">
+                      <span class="priority-badge priority-${escapeHtml(task.priority)}">${escapeHtml(task.priority)}</span>
+                      ${assigneeBadge}
+                    </div>
+                    ${
+                      task.due_date
+                        ? `<div class="task-meta"><span class="${overdue ? 'overdue-text' : ''}">Due: ${escapeHtml(task.due_date)}${overdue ? ' (Overdue)' : ''}</span></div>`
+                        : ''
+                    }
                   </div>
-                  ${
-                    task.due_date
-                      ? `<div class="task-meta"><span>Due: ${escapeHtml(task.due_date)}</span></div>`
-                      : ''
-                  }
-                </div>
-              `
-              )
+                `;
+              })
               .join('')}
           </div>
 
@@ -492,6 +531,23 @@ function attachBoardEvents() {
 
       try {
         await apiFetch(`/api/columns/${colId}`, { method: 'DELETE' });
+        await loadBoardDetails();
+      } catch (err) {
+        showError(boardError, err.message);
+      }
+    });
+  });
+  document.querySelectorAll('[data-move-col-id]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const colId = Number(btn.dataset.moveColId);
+      const nextPos = Number(btn.dataset.moveColPos);
+
+      try {
+        await apiFetch(`/api/columns/${colId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ position: nextPos })
+        });
         await loadBoardDetails();
       } catch (err) {
         showError(boardError, err.message);
