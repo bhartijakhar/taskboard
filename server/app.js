@@ -17,7 +17,7 @@ app.use(express.json());
 app.use(express.static(path.join(process.cwd(), 'public')));
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
+res.json({ status: 'ok' });
 });
 
 app.use('/api/auth', authRoutes);
@@ -26,5 +26,5 @@ app.use('/api', columnRoutes);
 app.use('/api', taskRoutes);
 
 app.listen(port, () => {
-  console.log(`TaskBoard server running on http://localhost:${port}`);
+console.log(`TaskBoard server running on http://localhost:${port}`);
 });
