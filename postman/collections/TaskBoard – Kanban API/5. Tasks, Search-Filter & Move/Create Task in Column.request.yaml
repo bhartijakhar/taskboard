@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/columns/{{columnId}}/tasks"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Verify final GitHub submission",
+      "description": "Check README, schema, seed, and live server",
+      "priority": "High",
+      "due_date": "2026-12-10",
+      "assignee_id": 1
+    }
+order: 2000

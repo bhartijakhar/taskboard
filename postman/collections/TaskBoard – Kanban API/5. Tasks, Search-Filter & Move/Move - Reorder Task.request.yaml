@@ -1,0 +1,14 @@
+$kind: http-request
+name: Move / Reorder Task
+url: "{{baseUrl}}/api/tasks/{{taskId}}/move"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "columnId": 2,
+      "position": 0
+    }
+order: 5000

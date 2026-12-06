@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/columns"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "In Review"
+    }
+order: 1000

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tasks/{{taskId}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "content": "Reviewed and ready for submission."
+    }
+order: 1000

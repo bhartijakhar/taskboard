@@ -1,0 +1,16 @@
+$kind: collection
+description: Complete API collection for TaskBoard (Node.js, Express, better-sqlite3).
+variables:
+  baseUrl: http://localhost:3000
+  boardId: "1"
+  columnId: "1"
+  taskId: "1"
+  commentId: "1"
+  memberUserId: "2"
+  token: ""
+auth:
+  - id: e825f758-c170-4163-8bb6-23ed0da67993
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

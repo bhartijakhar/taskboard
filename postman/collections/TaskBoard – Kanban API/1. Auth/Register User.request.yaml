@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Bharti Jakhar",
+      "email": "bhartijakhar295205+taskboard2@gmail.com",
+      "password": "Bha987#*"
+    }
+auth:
+  type: noauth
+order: 1000

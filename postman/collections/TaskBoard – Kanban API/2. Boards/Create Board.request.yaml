@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Sprint 2 Board",
+      "description": "Tracking internship deliverables"
+    }
+order: 2000

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/members"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "testmember@taskboard.local"
+    }
+order: 1000

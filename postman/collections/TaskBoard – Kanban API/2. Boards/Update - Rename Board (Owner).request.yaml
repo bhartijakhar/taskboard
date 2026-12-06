@@ -1,0 +1,14 @@
+$kind: http-request
+name: Update / Rename Board (Owner)
+url: "{{baseUrl}}/api/boards/{{boardId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Project Alpha (Updated)",
+      "description": "Main Kanban board"
+    }
+order: 4000

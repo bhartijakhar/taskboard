@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tasks/{{taskId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Verify final GitHub submission",
+      "description": "Completed all checks",
+      "priority": "Medium",
+      "due_date": "2026-12-12",
+      "assignee_id": 1
+    }
+order: 4000

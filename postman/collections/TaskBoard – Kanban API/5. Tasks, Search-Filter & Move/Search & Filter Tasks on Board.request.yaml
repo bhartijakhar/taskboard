@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/tasks?q=&priority=High&assignee=me"
+method: GET
+queryParams:
+  q: ""
+  priority: High
+  assignee: me
+order: 1000
